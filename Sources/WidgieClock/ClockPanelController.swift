@@ -8,8 +8,8 @@ final class ClockPanelController: NSObject, NSWindowDelegate {
 
     init(model: AppModel) {
         self.model = model
-        let size: CGFloat = 130
-        panel = NSPanel(
+        let size = model.clockSize
+        panel = ClockPanel(
             contentRect: NSRect(origin: model.savedOrigin(size: size), size: NSSize(width: size, height: size)),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -18,7 +18,7 @@ final class ClockPanelController: NSObject, NSWindowDelegate {
         super.init()
 
         panel.delegate = self
-        panel.contentView = NSHostingView(rootView: ClockFaceView())
+        panel.contentView = NSHostingView(rootView: ClockFaceView(model: model))
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = true
@@ -31,5 +31,17 @@ final class ClockPanelController: NSObject, NSWindowDelegate {
 
     func windowDidMove(_ notification: Notification) {
         model.savePosition()
+    }
+}
+
+class ClockPanel: NSPanel {
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown,
+           isMovableByWindowBackground,
+           !ignoresMouseEvents {
+            performDrag(with: event)
+            return
+        }
+        super.sendEvent(event)
     }
 }

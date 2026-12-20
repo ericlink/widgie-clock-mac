@@ -6,12 +6,14 @@ import ServiceManagement
 final class AppModel: ObservableObject {
     private enum Key {
         static let locked = "locked"
+        static let halfSize = "halfSize"
         static let left = "left"
         static let bottom = "bottom"
         static let hasPosition = "hasPosition"
     }
 
     @Published private(set) var isLocked: Bool
+    @Published private(set) var isHalfSize: Bool
     @Published private(set) var startsAtLogin: Bool
 
     private let defaults: UserDefaults
@@ -21,11 +23,16 @@ final class AppModel: ObservableObject {
         self.defaults = defaults
         defaults.register(defaults: [Key.locked: true])
         isLocked = defaults.bool(forKey: Key.locked)
+        isHalfSize = defaults.bool(forKey: Key.halfSize)
         startsAtLogin = SMAppService.mainApp.status == .enabled
     }
 
     var lockMenuTitle: String {
         isLocked ? "Unlock to Move" : "Enable Click-Through"
+    }
+
+    var clockSize: CGFloat {
+        isHalfSize ? 65 : 130
     }
 
     func attach(panel: NSPanel) {
@@ -37,6 +44,17 @@ final class AppModel: ObservableObject {
         isLocked.toggle()
         defaults.set(isLocked, forKey: Key.locked)
         applyInteractionMode()
+        savePosition()
+    }
+
+    func toggleHalfSize() {
+        isHalfSize.toggle()
+        defaults.set(isHalfSize, forKey: Key.halfSize)
+        if let panel {
+            let topLeft = CGPoint(x: panel.frame.minX, y: panel.frame.maxY)
+            panel.setContentSize(NSSize(width: clockSize, height: clockSize))
+            panel.setFrameTopLeftPoint(topLeft)
+        }
         savePosition()
     }
 

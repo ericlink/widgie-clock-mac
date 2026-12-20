@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ClockFaceView: View {
+    @ObservedObject var model: AppModel
+
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
             let angles = ClockMath.angles(for: timeline.date)
@@ -34,6 +36,8 @@ struct ClockFaceView: View {
             .padding(0.5)
         }
         .frame(width: 130, height: 130)
+        .scaleEffect(model.clockSize / 130)
+        .frame(width: model.clockSize, height: model.clockSize)
     }
 
     private var ticks: some View {
