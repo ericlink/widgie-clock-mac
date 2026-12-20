@@ -4,12 +4,12 @@ import SwiftUI
 @MainActor
 final class ClockPanelController: NSObject, NSWindowDelegate {
     private let model: AppModel
-    private let panel: NSPanel
+    private let panel: ClockPanel
 
     init(model: AppModel) {
         self.model = model
-        let size: CGFloat = 130
-        panel = NSPanel(
+        let size = model.clockSize
+        panel = ClockPanel(
             contentRect: NSRect(origin: model.savedOrigin(size: size), size: NSSize(width: size, height: size)),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -18,7 +18,7 @@ final class ClockPanelController: NSObject, NSWindowDelegate {
         super.init()
 
         panel.delegate = self
-        panel.contentView = NSHostingView(rootView: ClockFaceView())
+        panel.contentView = NSHostingView(rootView: ClockFaceView(model: model))
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = true

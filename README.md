@@ -28,10 +28,11 @@ The app is unsigned. macOS may require you to approve it in **System Settings â†
 |---|---|
 | **Unlock to Move** | Let the clock receive clicks and drag it to a new position |
 | **Enable Click-Through** | Pass clicks through to apps below the clock |
+| **Half Size** | Shrink the clock to half its normal size |
 | **Start at Login** | Add or remove the packaged app as a login item |
 | **Quit Widgie Clock** | Quit the app |
 
-Position and click-through state are stored in macOS user defaults.
+Position, size, and click-through state are stored in macOS user defaults.
 
 ## License
 

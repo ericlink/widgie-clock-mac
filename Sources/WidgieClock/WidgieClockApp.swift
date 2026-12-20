@@ -18,6 +18,11 @@ struct WidgieClockApp: App {
                 model.toggleLocked()
             }
 
+            Toggle("Half Size", isOn: Binding(
+                get: { model.isHalfSize },
+                set: { _ in model.toggleHalfSize() }
+            ))
+
             Toggle("Start at Login", isOn: Binding(
                 get: { model.startsAtLogin },
                 set: { _ in model.toggleLaunchAtLogin() }

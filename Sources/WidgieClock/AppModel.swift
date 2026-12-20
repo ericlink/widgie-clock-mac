@@ -4,32 +4,43 @@ import ServiceManagement
 
 @MainActor
 final class AppModel: ObservableObject {
+    static let fullSize: CGFloat = 130
+    static let halfSize: CGFloat = 65
+
     private enum Key {
         static let locked = "locked"
+        static let halfSize = "halfSize"
         static let left = "left"
         static let bottom = "bottom"
         static let hasPosition = "hasPosition"
     }
 
     @Published private(set) var isLocked: Bool
+    @Published private(set) var isHalfSize: Bool
     @Published private(set) var startsAtLogin: Bool
 
     private let defaults: UserDefaults
-    private weak var panel: NSPanel?
+    private weak var panel: ClockPanel?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        defaults.register(defaults: [Key.locked: true])
+        defaults.register(defaults: [Key.locked: true, Key.halfSize: false])
         isLocked = defaults.bool(forKey: Key.locked)
+        isHalfSize = defaults.bool(forKey: Key.halfSize)
         startsAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    var clockSize: CGFloat {
+        isHalfSize ? Self.halfSize : Self.fullSize
     }
 
     var lockMenuTitle: String {
         isLocked ? "Unlock to Move" : "Enable Click-Through"
     }
 
-    func attach(panel: NSPanel) {
+    func attach(panel: ClockPanel) {
         self.panel = panel
+        applySize()
         applyInteractionMode()
     }
 
@@ -37,6 +48,13 @@ final class AppModel: ObservableObject {
         isLocked.toggle()
         defaults.set(isLocked, forKey: Key.locked)
         applyInteractionMode()
+        savePosition()
+    }
+
+    func toggleHalfSize() {
+        isHalfSize.toggle()
+        defaults.set(isHalfSize, forKey: Key.halfSize)
+        applySize()
         savePosition()
     }
 
@@ -68,9 +86,20 @@ final class AppModel: ObservableObject {
         defaults.set(true, forKey: Key.hasPosition)
     }
 
+    private func applySize() {
+        guard let panel else { return }
+        let size = clockSize
+        var frame = panel.frame
+        frame.origin.x += (frame.width - size) / 2
+        frame.origin.y += (frame.height - size) / 2
+        frame.size = NSSize(width: size, height: size)
+        panel.setFrame(frame, display: true)
+    }
+
     private func applyInteractionMode() {
         panel?.ignoresMouseEvents = isLocked
-        panel?.isMovableByWindowBackground = !isLocked
+        panel?.isMovableByWindowBackground = false
+        panel?.isDragEnabled = !isLocked
         if let panel, let contentView = panel.contentView {
             panel.invalidateCursorRects(for: contentView)
         }
