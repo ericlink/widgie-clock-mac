@@ -20,6 +20,14 @@ swift run WidgieClock
 open ".build/Widgie Clock.app"
 ```
 
+## Install
+
+```sh
+./scripts/install-app.sh
+```
+
+The script quits the running clock, builds the app, copies it to `/Applications`, and opens it. Use the installed copy with **Start at Login**.
+
 The app is unsigned. macOS may require you to approve it in **System Settings → Privacy & Security**.
 
 ## Menu bar
